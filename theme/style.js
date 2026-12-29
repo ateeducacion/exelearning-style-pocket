@@ -8,8 +8,7 @@
     const pageTitle = main.querySelector('.page-title')?.textContent.trim() || document.title;
     const courseTitle = main.querySelector('.package-title')?.textContent.trim() || pageTitle;
     const navLinks = [...document.querySelectorAll('#siteNav a[href]')];
-    const pageURL = url => { const result = new URL(url, location.href); result.hash = ''; return result.href; };
-    const currentPage = Math.max(0, navLinks.findIndex(link => pageURL(link.href) === pageURL(location.href)));
+    const currentPage = Math.max(0, navLinks.findIndex(link => link.classList.contains('active')));
     const entries = nodes.map((node, index) => ({
       node,
       box: node.closest('.box') || node,
@@ -142,7 +141,11 @@
         button.addEventListener('focus', () => { selected = index; highlight(false); });
         button.addEventListener('click', event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-          event.preventDefault(); selected = index; openSelected();
+          if (button.tagName === 'A' && index !== currentPage) return;
+          event.preventDefault();
+          event.stopPropagation();
+          selected = index;
+          openSelected();
         });
         menu.append(button);
       });
@@ -152,7 +155,7 @@
     function openSelected() {
       beep(660);
       if (view === 'pages' && navLinks.length) {
-        if (selected !== currentPage) { location.assign(navLinks[selected].href); return; }
+        if (selected !== currentPage) { navLinks[selected].click(); return; }
         view = entries.length === 1 ? 'content' : 'entries'; selected = entryIndex;
       } else { entryIndex = selected; view = 'content'; }
       render();
